@@ -10,6 +10,7 @@ import br.com.pixgatelayeradapter.services.BankSoapClientService;
 import br.com.pixgatelayeradapter.services.OutboxProcessorService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.w3c.dom.Document;
@@ -52,6 +53,7 @@ public class OutboxProcessorServiceImpl implements OutboxProcessorService {
             logger.error("Transação já processada e com status: {}", transaction.get().getStatus());
             return;
         }
+        MDC.put("correlationId", transaction.get().getCorrelationId().toString());
         logger.info("Processing transaction: {}", transaction.get().getId());
 
         transaction.get().setStatus(TransactionStatusEnum.PROCESSING);

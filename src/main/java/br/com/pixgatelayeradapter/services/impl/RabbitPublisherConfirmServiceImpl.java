@@ -14,7 +14,6 @@ import java.util.UUID;
 
 @Service
 public class RabbitPublisherConfirmServiceImpl implements RabbitPublisherConfirmService {
-
     private static final Logger logger = LoggerFactory.getLogger(RabbitPublisherConfirmServiceImpl.class);
 
     private final RabbitTemplate rabbitTemplate;
