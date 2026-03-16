@@ -1,0 +1,8 @@
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+    <soap:Body>
+        <transferResponse>
+            <status>SUCCESS</status>
+            <bankTransactionId>123456789</bankTransactionId>
+        </transferResponse>
+    </soap:Body>
+</soap:Envelope>

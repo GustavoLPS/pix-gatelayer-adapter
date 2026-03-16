@@ -1,0 +1,68 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1
+      author: gustavo
+      changes:
+        - sql:
+            dbms: postgresql
+            splitStatements: false
+            endDelimiter: ;
+            sql: CREATE TYPE status AS ENUM ('PROCESSING', 'PENDING', 'SUCCESS', 'FAIL');
+      rollback:
+        - sql:
+            sql: DROP TYPE status
+
+  - changeSet:
+      id: 2
+      author: gustavo
+      comment: Create transaction table
+      changes:
+        - createTable:
+            tableName: transactions
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: correlation_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: idempotency_key
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: status
+                  constraints:
+                    nullable: false
+              - column:
+                  name: amount
+                  type: decimal(15,2)
+              - column:
+                  name: recipientPixKey
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description
+                  type: varchar(255)
+              - column:
+                  name: senderDocument
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: errorMessage
+                  type: varchar(255)
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+              - column:
+                  name: updated_at
+                  type: timestamp
