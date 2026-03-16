@@ -43,7 +43,7 @@ Feito isso, só executar o projeto novamente.
 
 O projeto possui documentação da Api. No seu navegador abra a seguinte url:
 
-> http://localhost:8080/---
+> http://localhost:8080/swagger-ui/index.html
 
 ### Conexão com a base de dados Postgres
 
