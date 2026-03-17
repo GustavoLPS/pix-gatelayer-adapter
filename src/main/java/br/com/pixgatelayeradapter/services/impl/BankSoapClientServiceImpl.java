@@ -13,8 +13,8 @@ public class BankSoapClientServiceImpl implements BankSoapClientService {
 
     private final RestTemplate restTemplate;
 
-    public BankSoapClientServiceImpl(RestTemplateBuilder builder) {
-        this.restTemplate = builder.build();
+    public BankSoapClientServiceImpl(RestTemplate restTemplate) {
+        this.restTemplate = restTemplate;
     }
 
     @Override

@@ -22,7 +22,6 @@ public record PixTransferRequest(
         @ValidPixKey(message = "Chave pix inválida")
         String recipientPixKey,
 
-        @Min(value = 3, message = "O campo descrição deve conter ao menos 3 caracteres")
         String description,
 
         @NotBlank(message = "O campo documento do remetente não pode ser nulo")

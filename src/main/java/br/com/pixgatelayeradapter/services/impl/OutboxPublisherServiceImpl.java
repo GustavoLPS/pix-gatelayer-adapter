@@ -1,9 +1,7 @@
 package br.com.pixgatelayeradapter.services.impl;
 
-import br.com.pixgatelayeradapter.configs.RabbitMQConfig;
+import br.com.pixgatelayeradapter.infra.config.RabbitMQConfig;
 import br.com.pixgatelayeradapter.models.OutboxEvent;
-import br.com.pixgatelayeradapter.models.Transaction;
-import br.com.pixgatelayeradapter.repositories.OutboxEventRepository;
 import br.com.pixgatelayeradapter.services.OutboxEventService;
 import br.com.pixgatelayeradapter.services.OutboxPublisherService;
 import org.slf4j.Logger;
@@ -13,7 +11,6 @@ import org.springframework.amqp.rabbit.connection.CorrelationData;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 

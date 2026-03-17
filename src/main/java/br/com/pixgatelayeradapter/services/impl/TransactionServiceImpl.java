@@ -70,7 +70,7 @@ public class TransactionServiceImpl implements TransactionService {
                 outboxEventService.findByTransactionId(transactionId);
         if (event.isEmpty()) {
             logger.error("Outbox Event not found for transaction {}", transactionId);
-            return null;
+            throw new IllegalStateException("Outbox event not found");
         }
         event.get().setEventType(EventTypeEnum.PROCESSING);
 
@@ -92,7 +92,7 @@ public class TransactionServiceImpl implements TransactionService {
                 outboxEventService.findByTransactionId(transactionId);
         if (event.isEmpty()) {
             logger.error("Outbox Event not found for transaction {}", transactionId);
-            return;
+            throw new IllegalStateException("Outbox event not found");
         }
 
         if ("SUCCESS".equals(status)) {

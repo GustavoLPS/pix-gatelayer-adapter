@@ -1,6 +1,6 @@
 package br.com.pixgatelayeradapter.services.impl;
 
-import br.com.pixgatelayeradapter.configs.RabbitMQConfig;
+import br.com.pixgatelayeradapter.infra.config.RabbitMQConfig;
 import br.com.pixgatelayeradapter.services.OutboxConsumerService;
 import br.com.pixgatelayeradapter.services.OutboxProcessorService;
 import org.slf4j.Logger;
