@@ -33,6 +33,11 @@ public class TransactionServiceImpl implements TransactionService {
     }
 
     @Override
+    public Transaction save(Transaction transaction) {
+        return transactionRepository.save(transaction);
+    }
+
+    @Override
     @Transactional
     public Transaction markTransactionProcessing(UUID transactionId) {
         Optional<Transaction> optionalTransaction = transactionRepository.findById(transactionId);
@@ -109,5 +114,15 @@ public class TransactionServiceImpl implements TransactionService {
         outboxEventService.updateEventType(event.get());
 
         MDC.clear();
+    }
+
+    @Override
+    public Optional<Transaction> findById(UUID transactionId) {
+        return transactionRepository.findById(transactionId);
+    }
+
+    @Override
+    public Optional<Transaction> findByIdOrIdempotencyKey(UUID transactionId, UUID idempotencyKey) {
+        return transactionRepository.findByIdOrIdempotencyKey(transactionId, idempotencyKey);
     }
 }

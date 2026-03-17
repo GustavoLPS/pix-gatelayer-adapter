@@ -8,9 +8,9 @@ import br.com.pixgatelayeradapter.exceptions.TransferInterruptedException;
 import br.com.pixgatelayeradapter.models.OutboxEvent;
 import br.com.pixgatelayeradapter.models.Transaction;
 import br.com.pixgatelayeradapter.repositories.OutboxEventRepository;
-import br.com.pixgatelayeradapter.repositories.TransactionRepository;
 import br.com.pixgatelayeradapter.requests.PixTransferRequest;
 import br.com.pixgatelayeradapter.services.PixTransferService;
+import br.com.pixgatelayeradapter.services.TransactionService;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
 import org.slf4j.Logger;
@@ -28,16 +28,16 @@ public class PixTransferServiceImpl implements PixTransferService {
     private static final Logger logger = LoggerFactory.getLogger(PixTransferServiceImpl.class);
 
     private final RedissonClient redissonClient;
-    private final TransactionRepository transactionRepository;
+    private final TransactionService transactionService;
     private final OutboxEventRepository outboxEventRepository;
 
     public PixTransferServiceImpl(
             RedissonClient redissonClient,
-            TransactionRepository transactionRepository,
+            TransactionService TransactionService,
             OutboxEventRepository outboxEventRepository
     ) {
         this.redissonClient = redissonClient;
-        this.transactionRepository = transactionRepository;
+        this.transactionService = TransactionService;
         this.outboxEventRepository = outboxEventRepository;
     }
 
@@ -80,7 +80,7 @@ public class PixTransferServiceImpl implements PixTransferService {
     @Transactional
     public Transaction processTransfer(PixTransferRequest pixTransferRequest, UUID correlationId, UUID transactionId) {
         Optional<Transaction> transaction =
-                transactionRepository.findByIdOrIdempotencyKey(transactionId, pixTransferRequest.idempotencyKey());
+                transactionService.findByIdOrIdempotencyKey(transactionId, pixTransferRequest.idempotencyKey());
         if (transaction.isPresent()) {
             logger.info("Transaction {} already exists, returning existing status: {}",
                     transaction.get().getId(), transaction.get().getStatus());
@@ -98,7 +98,7 @@ public class PixTransferServiceImpl implements PixTransferService {
             pixTransferRequest.senderDocument()
         );
 
-        Transaction transactionSaved = transactionRepository.save(newTransaction);
+        Transaction transactionSaved = transactionService.save(newTransaction);
 
         OutboxEvent event = new OutboxEvent();
         event.setId(UUID.randomUUID());
@@ -115,7 +115,7 @@ public class PixTransferServiceImpl implements PixTransferService {
 
     @Override
     public Transaction getTransactionStatus(UUID transactionId) throws Exception {
-        return transactionRepository.findById(transactionId)
+        return transactionService.findById(transactionId)
             .orElseThrow(() -> {
                 logger.error("Transaction not found: {}", transactionId);
                 return new TransactionNotFoundException(transactionId);
