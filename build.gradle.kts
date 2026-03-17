@@ -51,6 +51,8 @@ dependencies {
     jooqGenerator("org.postgresql:postgresql")
     annotationProcessor("org.projectlombok:lombok")
     testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testImplementation("org.mockito:mockito-core")
+    testImplementation("org.mockito:mockito-junit-jupiter")
     testImplementation("org.wiremock:wiremock-standalone:3.5.4")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
