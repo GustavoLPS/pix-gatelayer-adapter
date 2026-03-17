@@ -1,0 +1,13 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "/bank/transfer"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "text/xml"
+    },
+    "bodyFileName": "transfer-response.xml"
+  }
+}

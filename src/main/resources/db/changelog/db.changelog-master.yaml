@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - include:
+      file: db.create-table-transaction.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: db.create-table-outbox-events.yaml
+      relativeToChangelogFile: true

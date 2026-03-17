@@ -1,0 +1,56 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1
+      author: gustavo
+      changes:
+        - sql:
+            dbms: postgresql
+            splitStatements: false
+            endDelimiter: ;
+            sql: CREATE TYPE event_type_enum AS ENUM ('PROCESSING', 'PENDING', 'SUCCESS', 'FAIL');
+      rollback:
+        - sql:
+            sql: DROP TYPE event_type_enum
+
+  - changeSet:
+      id: 2
+      author: gustavo
+      comment: Create outbox event table
+      changes:
+        - createTable:
+            tableName: outbox_events
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: transaction_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: event_type
+                  type: event_type_enum
+                  constraints:
+                    nullable: false
+              - column:
+                  name: payload
+                  type: jsonb
+                  constraints:
+                    nullable: false
+              - column:
+                  name: published
+                  type: boolean
+                  defaultValueBoolean: false
+              - column:
+                  name: retry_count
+                  type: integer
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+              - column:
+                  name: updated_at
+                  type: timestamp
