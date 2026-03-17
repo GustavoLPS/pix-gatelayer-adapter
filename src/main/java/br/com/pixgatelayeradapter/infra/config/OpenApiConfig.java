@@ -1,4 +1,4 @@
-package br.com.pixgatelayeradapter.configs;
+package br.com.pixgatelayeradapter.infra.config;
 
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Contact;

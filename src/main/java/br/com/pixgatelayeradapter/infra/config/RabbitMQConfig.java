@@ -1,4 +1,4 @@
-package br.com.pixgatelayeradapter.configs;
+package br.com.pixgatelayeradapter.infra.config;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
