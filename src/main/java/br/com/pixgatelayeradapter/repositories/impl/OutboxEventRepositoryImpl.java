@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static com.gustavo.generated.jooq.Tables.OUTBOX_EVENTS;
@@ -51,15 +52,17 @@ public class OutboxEventRepositoryImpl implements OutboxEventRepository {
             .where(OUTBOX_EVENTS.PUBLISHED.eq(false))
             .orderBy(OUTBOX_EVENTS.CREATED_AT.asc())
             .limit(100)
+            .forUpdate()
+            .skipLocked()
             .fetchInto(OutboxEvent.class);
     }
 
     @Override
-    public OutboxEvent findByTransactionId(UUID transactionId) {
+    public Optional<OutboxEvent> findByTransactionId(UUID transactionId) {
         return dsl.select(OUTBOX_EVENTS)
                 .from(OUTBOX_EVENTS)
                 .where(OUTBOX_EVENTS.TRANSACTION_ID.eq(transactionId))
-                .fetchOneInto(OutboxEvent.class);
+                .fetchOptionalInto(OutboxEvent.class);
     }
 
     @Override

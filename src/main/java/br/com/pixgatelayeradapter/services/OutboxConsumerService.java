@@ -1,5 +1,9 @@
 package br.com.pixgatelayeradapter.services;
 
+import org.springframework.messaging.handler.annotation.Header;
+
+import java.util.UUID;
+
 public interface OutboxConsumerService {
-    void consume(String payload) throws Exception;
+    void consume(@Header UUID transactionId) throws Exception;
 }

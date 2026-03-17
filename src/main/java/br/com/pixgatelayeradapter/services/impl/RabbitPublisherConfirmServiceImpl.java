@@ -1,6 +1,5 @@
 package br.com.pixgatelayeradapter.services.impl;
 
-import br.com.pixgatelayeradapter.models.OutboxEvent;
 import br.com.pixgatelayeradapter.repositories.OutboxEventRepository;
 import br.com.pixgatelayeradapter.services.RabbitPublisherConfirmService;
 import jakarta.annotation.PostConstruct;
@@ -36,17 +35,26 @@ public class RabbitPublisherConfirmServiceImpl implements RabbitPublisherConfirm
             String cause
         ) -> {
             if (correlationData == null) {
+                logger.error("RabbitMQ confirm without correlationData");
                 return;
             }
             UUID eventId = UUID.fromString(correlationData.getId());
-            if (ack) {
-                outboxEventRepository.markPublished(eventId);
-                logger.info("Evento {} publicado com sucesso", eventId);
-            } else {
+            try {
+                if (ack) {
+                    outboxEventRepository.markPublished(eventId);
+                    logger.info("Evento {} publicado com sucesso", eventId);
+                } else {
+                    logger.error(
+                        "Falha ao publicar evento {}: {}",
+                        eventId,
+                        cause
+                    );
+                }
+            } catch (Exception e) {
                 logger.error(
-                    "Falha ao publicar evento {}: {}",
+                    "Error handling confirm callback eventId={}",
                     eventId,
-                    cause
+                    e
                 );
             }
         });

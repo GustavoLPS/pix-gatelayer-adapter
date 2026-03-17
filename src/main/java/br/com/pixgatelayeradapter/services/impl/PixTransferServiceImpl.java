@@ -2,6 +2,9 @@ package br.com.pixgatelayeradapter.services.impl;
 
 import br.com.pixgatelayeradapter.enums.EventTypeEnum;
 import br.com.pixgatelayeradapter.enums.TransactionStatusEnum;
+import br.com.pixgatelayeradapter.exceptions.IdempotencyLockException;
+import br.com.pixgatelayeradapter.exceptions.TransactionNotFoundException;
+import br.com.pixgatelayeradapter.exceptions.TransferInterruptedException;
 import br.com.pixgatelayeradapter.models.OutboxEvent;
 import br.com.pixgatelayeradapter.models.Transaction;
 import br.com.pixgatelayeradapter.repositories.OutboxEventRepository;
@@ -41,31 +44,36 @@ public class PixTransferServiceImpl implements PixTransferService {
     @Override
     @Transactional
     public Transaction initiateTransfer(PixTransferRequest pixTransferRequest, UUID correlationId) {
-        UUID correlationIdHeader = correlationId != null && !correlationId.toString().isBlank()
+        UUID correlationIdHeader = correlationId != null
                 ? correlationId
                 : UUID.randomUUID();
+
         MDC.put("correlationId", correlationIdHeader.toString());
+
         logger.info("Starting transfer");
 
         UUID transactionId = UUID.randomUUID();
-        String lockKey = "lock:idempotencyKey: " + pixTransferRequest.idempotencyKey();
+
+        String lockKey = "lock:idempotencyKey:" + pixTransferRequest.idempotencyKey();
         RLock lock = redissonClient.getLock(lockKey);
 
         try {
             boolean isLocked = lock.tryLock(5, 15, TimeUnit.SECONDS);
 
-            if (isLocked) {
-                return processTransfer(pixTransferRequest, correlationIdHeader, transactionId);
-            } else {
-                throw new IllegalStateException("Conta temporariamente bloqueada");
+            if (!isLocked) {
+                throw new IdempotencyLockException();
             }
+
+            return processTransfer(pixTransferRequest, correlationIdHeader, transactionId);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new RuntimeException("Processamento interrompido");
+            logger.error("Transfer interrupted", e);
+            throw new TransferInterruptedException();
         } finally {
             if (lock.isHeldByCurrentThread()) {
                 lock.unlock();
             }
+            MDC.clear();
         }
     }
 
@@ -80,14 +88,14 @@ public class PixTransferServiceImpl implements PixTransferService {
         }
 
         Transaction newTransaction = new Transaction(
-                transactionId,
-                correlationId,
-                pixTransferRequest.idempotencyKey(),
-                TransactionStatusEnum.PENDING,
-                pixTransferRequest.amount(),
-                pixTransferRequest.recipientPixKey(),
-                pixTransferRequest.description(),
-                pixTransferRequest.senderDocument()
+            transactionId,
+            correlationId,
+            pixTransferRequest.idempotencyKey(),
+            TransactionStatusEnum.PENDING,
+            pixTransferRequest.amount(),
+            pixTransferRequest.recipientPixKey(),
+            pixTransferRequest.description(),
+            pixTransferRequest.senderDocument()
         );
 
         Transaction transactionSaved = transactionRepository.save(newTransaction);
@@ -100,18 +108,17 @@ public class PixTransferServiceImpl implements PixTransferService {
 
         outboxEventRepository.save(event);
 
+        logger.info("Transaction created: {}", transactionId);
+
         return transactionSaved;
     }
 
     @Override
     public Transaction getTransactionStatus(UUID transactionId) throws Exception {
-        Optional<Transaction> transaction = transactionRepository.findById(transactionId);
-
-        if (transaction.isEmpty()){
-            logger.error("Not found transaction: {}", transactionId.toString());
-            throw new Exception("Transaction não encontrada");
-        }
-        logger.info("Transaction founded: {}, Status: {}", transaction.get().getId(), transaction.get().getStatus());
-        return transaction.get();
+        return transactionRepository.findById(transactionId)
+            .orElseThrow(() -> {
+                logger.error("Transaction not found: {}", transactionId);
+                return new TransactionNotFoundException(transactionId);
+            });
     }
 }

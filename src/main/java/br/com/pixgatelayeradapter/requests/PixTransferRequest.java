@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 public record PixTransferRequest(
-        @NotBlank(message = "O campo chave de idempotência não pode ser nulo")
+        @NotNull(message = "O campo chave de idempotência não pode ser nulo")
         UUID idempotencyKey,
 
         @NotNull(message = "O campo de valor não pode ser nulo")

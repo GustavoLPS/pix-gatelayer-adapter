@@ -39,23 +39,10 @@ public class PixKeyValidator implements ConstraintValidator<ValidPixKey, String>
 
         value = value.trim();
 
-        if (isValidEmail(value)) {
-            return false;
-        }
-
-        if (isValidPhone(value)) {
-            return false;
-        }
-
-        if (isValidUuid(value)) {
-            return false;
-        }
-
-        if (isValidCpfOrCnpj(value)) {
-            return false;
-        }
-
-        return false;
+        return isValidEmail(value)
+                || isValidPhone(value)
+                || isValidUuid(value)
+                || isValidCpfOrCnpj(value);
     }
 
     private boolean isValidEmail(String value) {
